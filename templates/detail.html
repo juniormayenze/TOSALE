@@ -1,0 +1,183 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+.detail-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.detail-title {
+    color: #203f63;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.detail-price {
+    color: #ff9418;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.detail-image {
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.description {
+    margin: 25px 0;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.contact-box {
+    background: #f3f6fa;
+    padding: 22px;
+    border-radius: 15px;
+    margin-top: 25px;
+}
+
+.btn-detail {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    margin-top: 12px;
+    text-align: center;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-favori {
+    background: #203f63;
+    color: white;
+}
+
+.btn-whatsapp {
+    background: #19c765;
+    color: white;
+}
+
+.btn-message {
+    background: #203f63;
+    color: white;
+}
+
+.btn-message:hover {
+    background: #142d4b;
+    color: white;
+}
+
+.message-info {
+    margin-top: 14px;
+    color: #52677f;
+    line-height: 1.5;
+}
+
+</style>
+
+<div class="detail-container">
+
+    <h1 class="detail-title">{{ annonce.titre }}</h1>
+
+    <p><strong>Catégorie :</strong> {{ annonce.categorie }}</p>
+
+    {% if annonce.photos %}
+        {% for photo in annonce.photos %}
+            <img
+                src="{{ url_for('static', filename='uploads/' + photo.nom_fichier) }}"
+                class="detail-image"
+                alt="Photo de l'annonce"
+            >
+        {% endfor %}
+    {% endif %}
+
+    <div class="detail-price">
+        {% if annonce.prix is not none %}
+            {{ "{:,.2f}".format(annonce.prix) }} USD
+        {% else %}
+            Prix à discuter
+        {% endif %}
+    </div>
+
+    <h2>Description</h2>
+
+    <div class="description">
+        {{ annonce.description }}
+    </div>
+
+    <p>
+        📍 <strong>Localisation :</strong>
+        {{ annonce.ville }}
+    </p>
+
+    <!-- BOUTON FAVORIS -->
+   <form method="POST"
+      action="{{ url_for('ajouter_favori', annonce_id=annonce.id) }}">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <button type="submit" class="btn-detail btn-favori">
+        ❤️ Ajouter / Retirer des favoris
+    </button>
+
+</form>
+
+    <!-- CONTACT VENDEUR -->
+    <div class="contact-box">
+
+        <h2>Contacter le vendeur</h2>
+
+        <p>📞 {{ annonce.telephone }}</p>
+
+        {% if current_user.is_authenticated %}
+            {% if current_user.id != annonce.user_id %}
+                <a
+                    href="{{ url_for('conversation', user_id=annonce.user_id) }}"
+                    class="btn-detail btn-message"
+                >
+                    💬 Envoyer un message au vendeur
+                </a>
+            {% else %}
+                <p class="message-info">
+                    Cette annonce vous appartient. Les acheteurs peuvent vous contacter par la messagerie TOSALE.
+                </p>
+            {% endif %}
+        {% else %}
+            <a
+                href="{{ url_for('connexion') }}"
+                class="btn-detail btn-message"
+            >
+                💬 Connectez-vous pour envoyer un message
+            </a>
+        {% endif %}
+
+        <a
+            href="https://wa.me/{{ annonce.telephone|replace('+', '')|replace(' ', '')|replace('-', '') }}"
+            target="_blank"
+            class="btn-detail btn-whatsapp"
+        >
+            Contacter sur WhatsApp
+        </a>
+
+    </div>
+
+    <p style="margin-top:20px;">
+        Publié le {{ annonce.date_publication.strftime('%d/%m/%Y') }}
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOSALE - Marketplace</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #203f63;
+        }
+        header {
+            background: #203f63;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            color: white;
+            font-size: 27px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        nav a:hover { color: #ff9418; }
+        .menu-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 6px;
+            margin-left: 4px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            vertical-align: middle;
+        }
+        .admin-nav {
+            color: #ffd28a;
+            border: 1px solid rgba(255, 210, 138, .55);
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+        main { min-height: 75vh; padding: 20px; }
+        .flash {
+            padding: 12px;
+            margin: 10px auto;
+            max-width: 1000px;
+            border-radius: 8px;
+            background: #d9f5e5;
+            color: #176b3a;
+        }
+        footer {
+            background: #203f63;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        @media (max-width: 600px) {
+            header { flex-direction: column; align-items: flex-start; }
+            nav { gap: 12px; }
+            nav a { font-size: 13px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="{{ url_for('accueil') }}" class="logo">TOSALE</a>
+
+        <nav>
+            <a href="{{ url_for('accueil') }}">🏠 Accueil</a>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('mes_favoris') }}">❤️ Mes favoris</a>
+
+                <a href="{{ url_for('messagerie') }}">
+                    💬 Messagerie
+                    <span class="menu-badge" id="message-badge" style="display: none;">0</span>
+                </a>
+
+                <a href="{{ url_for('mes_notifications') }}" class="notification-link">
+                    🔔 Mes notifications
+                    <span class="menu-badge" id="notification-badge"
+                          {% if nombre_notifications == 0 %}style="display: none;"{% endif %}>{{ nombre_notifications }}</span>
+                </a>
+
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('tableau_admin') }}" class="admin-nav">🛡️ Administration</a>
+                    <a href="{{ url_for('admin_utilisateurs') }}" class="admin-nav">👥 Utilisateurs</a>
+                    <a href="{{ url_for('admin_annonces') }}" class="admin-nav">🛍️ Annonces</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('connexion') }}">🔑 Connexion</a>
+                <a href="{{ url_for('inscription') }}">📝 Inscription</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>© 2026 TOSALE - Votre marketplace de proximité.</footer>
+
+    {% if current_user.is_authenticated %}
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const messageBadge = document.getElementById("message-badge");
+        const notificationBadge = document.getElementById("notification-badge");
+
+        function actualiserMessages() {
+            fetch("{{ url_for('compter_messages_non_lus') }}")
+                .then(response => {
+                    if (!response.ok) throw new Error("Erreur de chargement des messages");
+                    return response.json();
+                })
+                .then(data => {
+                    const nombre = Number(data.nombre) || 0;
+                    if (messageBadge) {
+                        messageBadge.textContent = nombre;
+                        messageBadge.style.display = nombre > 0 ? "inline-flex" : "none";
+                    }
+                })
+                .catch(error => console.error("Erreur compteur messages :", error));
+        }
+
+        function actualiserNotifications() {
+            fetch("{{ url_for('compter_notifications') }}")
+                .then(response => {
+                    if (!response.ok) throw new Error("Erreur de chargement des notifications");
+                    return response.json();
+                })
+                .then(data => {
+                    const nombre = Number(data.nombre) || 0;
+                    if (notificationBadge) {
+                        notificationBadge.textContent = nombre;
+                        notificationBadge.style.display = nombre > 0 ? "inline-flex" : "none";
+                    }
+                })
+                .catch(error => console.error("Erreur notifications :", error));
+        }
+
+        actualiserMessages();
+        actualiserNotifications();
+        setInterval(actualiserMessages, 15000);
+        setInterval(actualiserNotifications, 30000);
+    });
+    </script>
+    {% endif %}
+</body>
+</html>

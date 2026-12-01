@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.tosale-admin{max-width:1450px;margin:35px auto;padding:0 22px 40px;color:#203f63}
+.admin-hero{background:linear-gradient(120deg,#203f63,#315d8b);color:#fff;padding:30px;border-radius:18px;margin-bottom:22px;box-shadow:0 10px 28px rgba(25,50,80,.10)}
+.admin-hero h1{margin:0 0 8px;font-size:clamp(25px,3vw,34px)}
+.admin-hero p{margin:0;color:#e4edf7;font-size:16px}
+.admin-actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 25px}
+.admin-btn{display:inline-block;background:#203f63;color:#fff;text-decoration:none;padding:13px 18px;border-radius:10px;font-weight:700;transition:.2s}
+.admin-btn:hover{background:#315d8b;color:#fff;transform:translateY(-1px)}
+.admin-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.admin-card,.admin-panel{background:#fff;border:1px solid #e8eef5;border-radius:15px;box-shadow:0 5px 18px rgba(25,50,80,.05)}
+.admin-card{min-height:112px;padding:20px}
+.admin-card span{display:block;color:#718198;font-size:13px;font-weight:700;text-transform:uppercase}
+.admin-card strong{display:block;color:#ff941b;font-size:32px;margin-top:9px;line-height:1.2}
+.admin-panel{margin:20px 0;overflow:hidden}
+.admin-panel h2{font-size:20px;padding:20px 22px;margin:0;border-bottom:1px solid #edf1f6}
+.admin-table-wrap{width:100%;overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:720px}
+.admin-table th,.admin-table td{text-align:left;padding:13px 18px;border-bottom:1px solid #edf1f6;font-size:13px;vertical-align:middle}
+.admin-table th{background:#f7f9fc;color:#718198;text-transform:uppercase;font-size:11px;white-space:nowrap}
+.admin-table tbody tr:hover{background:#fafcff}
+.admin-empty{text-align:center;color:#718198;padding:24px!important}
+.admin-role{display:inline-block;background:#eaf6ee;color:#207044;padding:5px 10px;border-radius:20px;font-weight:800}
+.admin-state{display:inline-block;padding:5px 10px;border-radius:20px;font-weight:700}
+.admin-state.active{background:#e7f6ec;color:#176b3a}
+.admin-state.inactive{background:#ffe9e9;color:#a52323}
+.admin-notice{background:#fff7e8;color:#895600;border:1px solid #ffe2ad;border-radius:10px;padding:12px 15px;margin:15px 0;font-size:14px}
+@media(max-width:1100px){.admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.tosale-admin{margin:20px auto;padding:0 12px 25px}.admin-hero{padding:22px}.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-card{padding:15px;min-height:100px}.admin-card strong{font-size:27px}.admin-panel h2{font-size:17px;padding:16px}}
+@media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="tosale-admin">
+    <section class="admin-hero">
+        <h1>🛡️ Administration TOSALE</h1>
+        <p>Centre de contrôle et de suivi de votre marketplace.</p>
+    </section>
+
+    <nav class="admin-actions" aria-label="Gestion administrative">
+        <a class="admin-btn" href="{{ url_for('admin_utilisateurs') }}">👥 Gérer les utilisateurs</a>
+        <a class="admin-btn" href="{{ url_for('admin_annonces') }}">🛍️ Gérer les annonces</a>
+    </nav>
+
+    <section class="admin-grid">
+        <article class="admin-card"><span>Utilisateurs inscrits</span><strong>{{ nombre_utilisateurs|default(0, true) }}</strong></article>
+        <article class="admin-card"><span>Annonces publiées</span><strong>{{ nombre_annonces|default(0, true) }}</strong></article>
+        <article class="admin-card"><span>Vues cumulées</span><strong>{{ nombre_vues|default(0, true) }}</strong></article>
+        <article class="admin-card"><span>Favoris</span><strong>{{ nombre_favoris|default(0, true) }}</strong></article>
+        <article class="admin-card"><span>Messages</span><strong>{{ nombre_messages|default(0, true) }}</strong></article>
+    </section>
+
+    {% if nombre_utilisateurs is not defined or nombre_annonces is not defined or nombre_vues is not defined or nombre_favoris is not defined or nombre_messages is not defined %}
+    <div class="admin-notice">
+        Certaines statistiques n'ont pas été transmises par la route /admin.
+        Vérifiez les noms des variables dans app.py.
+    </div>
+    {% endif %}
+
+    <section class="admin-panel">
+        <h2>👥 Derniers utilisateurs inscrits</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Rôle</th><th>État</th><th>Inscription</th></tr></thead>
+                <tbody>
+                {% for u in utilisateurs|default([], true) %}
+                    <tr>
+                        <td>{{ u.nom or '—' }}</td>
+                        <td>{{ u.email or '—' }}</td>
+                        <td>{{ u.telephone or '—' }}</td>
+                        <td><span class="admin-role">{{ u.role or 'utilisateur' }}</span></td>
+                        <td>
+                            {% if u.actif is defined and not u.actif %}
+                                <span class="admin-state inactive">Suspendu</span>
+                            {% else %}
+                                <span class="admin-state active">Actif</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.date_creation.strftime('%d/%m/%Y') if u.date_creation else '—' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="admin-empty">Aucun utilisateur à afficher pour le moment.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <h2>🛍️ Annonces récemment publiées</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Titre</th><th>Catégorie</th><th>Ville</th><th>Prix</th><th>Vues</th><th>État</th></tr></thead>
+                <tbody>
+                {% for a in annonces_recentes|default([], true) %}
+                    <tr>
+                        <td>{{ a.titre or '—' }}</td>
+                        <td>{{ a.categorie or '—' }}</td>
+                        <td>{{ a.ville or '—' }}</td>
+                        <td>{{ "{:,.2f}".format(a.prix or 0) }} $</td>
+                        <td>{{ a.nombre_vues|default(0, true) }}</td>
+                        <td>
+                            {% if a.est_active is defined and not a.est_active %}
+                                <span class="admin-state inactive">Désactivée</span>
+                            {% else %}
+                                <span class="admin-state active">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="admin-empty">Aucune annonce à afficher pour le moment.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

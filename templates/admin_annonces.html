@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.mgr{max-width:1450px;margin:35px auto;padding:0 20px;color:#203f63}.mgr-head{background:#203f63;color:white;padding:25px;border-radius:16px;margin-bottom:20px}
+.mgr-head h1{margin:0 0 8px}.mgr-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.mgr-btn{border:0;border-radius:8px;padding:10px 14px;background:#203f63;color:white;text-decoration:none;font-weight:700;cursor:pointer}
+.mgr-btn.warn{background:#fff0df;color:#a75b00}.mgr-btn.good{background:#e7f6ec;color:#176b3a}.mgr-btn.danger{background:#ffe9e9;color:#a52323}
+.mgr-form{display:flex;gap:10px;margin:18px 0}.mgr-form input{padding:12px;border:1px solid #dce4ee;border-radius:9px;min-width:260px}
+.mgr-box{background:#fff;border-radius:14px;overflow:auto;border:1px solid #e6edf5}.mgr-table{width:100%;border-collapse:collapse;min-width:900px}
+.mgr-table th,.mgr-table td{padding:13px;border-bottom:1px solid #edf1f6;text-align:left}.mgr-table th{background:#f5f8fc;color:#718198}
+.badge{padding:5px 9px;border-radius:20px;font-weight:700}.on{background:#e7f6ec;color:#176b3a}.off{background:#ffe9e9;color:#a52323}.inline{display:inline;margin-right:5px}
+</style>
+<div class="mgr">
+<div class="mgr-head"><h1>🛍️ Gestion des annonces</h1><p>Recherche, activation, désactivation et suppression des annonces.</p></div>
+<div class="mgr-actions"><a class="mgr-btn" href="{{ url_for('tableau_admin') }}">← Retour administration</a></div>
+<form class="mgr-form" method="GET"><input name="q" value="{{ recherche }}" placeholder="Titre, catégorie, ville ou téléphone"><button class="mgr-btn">Rechercher</button></form>
+<div class="mgr-box"><table class="mgr-table"><thead><tr><th>Titre</th><th>Catégorie</th><th>Ville</th><th>Prix</th><th>Vendeur ID</th><th>Vues</th><th>État</th><th>Actions</th></tr></thead><tbody>
+{% for a in annonces %}<tr>
+<td>{{ a.titre }}</td><td>{{ a.categorie }}</td><td>{{ a.ville }}</td><td>{{ "{:,.2f}".format(a.prix or 0) }} $</td><td>{{ a.user_id }}</td><td>{{ a.nombre_vues or 0 }}</td>
+<td><span class="badge {{ 'on' if a.est_active else 'off' }}">{{ 'Active' if a.est_active else 'Désactivée' }}</span></td>
+<td>
+<form class="inline" method="POST" action="{{ url_for('admin_basculer_annonce', annonce_id=a.id) }}" onsubmit="return confirm('{{ 'Désactiver' if a.est_active else 'Réactiver' }} cette annonce ?');"><button class="mgr-btn {{ 'warn' if a.est_active else 'good' }}">{{ 'Désactiver' if a.est_active else 'Réactiver' }}</button></form>
+<form class="inline" method="POST" action="{{ url_for('admin_supprimer_annonce', annonce_id=a.id) }}" onsubmit="return confirm('ATTENTION : supprimer définitivement cette annonce et ses photos ?');"><button class="mgr-btn danger">Supprimer</button></form>
+</td></tr>{% else %}<tr><td colspan="8">Aucune annonce trouvée.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

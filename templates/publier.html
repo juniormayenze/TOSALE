@@ -1,0 +1,489 @@
+\<!DOCTYPE html>
+
+\<html lang="fr">
+
+\<head>     \<meta charset="UTF-8">     \<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Publier une annonce | TOSALE</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f3f6fb;
+        font-family: Arial, sans-serif;
+        color: #203d63;
+    }
+
+    .navbar {
+        background: white;
+        min-height: 85px;
+        padding: 15px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+        font-size: 30px;
+        font-weight: 800;
+        color: #203d63;
+    }
+
+    .logo span {
+        color: #ff941b;
+    }
+
+    .logo small {
+        display: block;
+        font-size: 12px;
+        font-weight: normal;
+        color: #8292a8;
+    }
+
+    .nav-buttons a {
+        text-decoration: none;
+        color: #203d63;
+        font-weight: bold;
+    }
+
+    .publish-container {
+        width: 92%;
+        max-width: 900px;
+        margin: 45px auto;
+    }
+
+    .publish-header {
+        background: linear-gradient(120deg, #1c385e, #294d78);
+        color: white;
+        padding: 35px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .publish-header span {
+        color: #ff941b;
+        font-weight: bold;
+        font-size: 13px;
+    }
+
+    .publish-header h1 {
+        font-size: 30px;
+        margin: 15px 0 10px;
+    }
+
+    .publish-header p {
+        color: #e0e7f0;
+        line-height: 1.6;
+    }
+
+    .publish-form {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        font-weight: bold;
+        color: #203d63;
+    }
+
+    .required {
+        color: #e65b36;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #dce3ed;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        background: #fff;
+        outline: none;
+    }
+
+    .form-group textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #ff941b;
+        box-shadow: 0 0 0 3px rgba(255,148,27,0.12);
+    }
+
+    .upload-box {
+        border: 2px dashed #d5deea;
+        border-radius: 12px;
+        padding: 25px;
+        text-align: center;
+        background: #f9fbfe;
+    }
+
+    .upload-box p {
+        color: #8292a8;
+        margin: 10px 0;
+    }
+
+    .upload-box input {
+        border: none;
+        background: transparent;
+    }
+
+    .photo-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .photo-preview img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 9px;
+    }
+
+    .form-note {
+        font-size: 12px;
+        color: #8292a8;
+        margin-top: 10px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .submit-button {
+        background: #ff941b;
+        color: white;
+        border: none;
+        padding: 15px 28px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .submit-button:hover {
+        background: #e9820c;
+    }
+
+    .cancel-button {
+        display: inline-block;
+        padding: 15px 25px;
+        border-radius: 8px;
+        background: #e9edf3;
+        color: #203d63;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .alert {
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert.error {
+        background: #ffe8e8;
+        color: #a52a2a;
+    }
+
+    .alert.success {
+        background: #e4f8eb;
+        color: #18743b;
+    }
+
+    @media(max-width: 650px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .publish-form {
+            padding: 22px;
+        }
+
+        .publish-header {
+            padding: 25px;
+        }
+
+        .publish-header h1 {
+            font-size: 24px;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .navbar {
+            padding: 15px 4%;
+        }
+    }
+</style>
+```
+
+\</head>
+
+\<body>
+
+\<header class="navbar">
+
+```
+<div class="logo">
+    TO<span>SALE</span>
+    <small>Donnez de la visibilité à vos produits et services</small>
+</div>
+
+<div class="nav-buttons">
+    <a href="{{ url_for('espace_personnel') }}">
+        Mon espace
+    </a>
+</div>
+```
+
+\</header>
+
+\<main class="publish-container">
+
+```
+<section class="publish-header">
+
+    <span>ESPACE VENDEUR</span>
+
+    <h1>Publier une annonce</h1>
+
+    <p>
+        Présentez votre produit, votre logement, votre service
+        ou votre opportunité à toute la communauté TOSALE.
+    </p>
+
+</section>
+
+
+<!-- MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            <div class="alert {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+{% endwith %}
+
+
+<!-- FORMULAIRE -->
+
+<form method="POST"
+      action="{{ url_for('publier_annonce') }}"
+      enctype="multipart/form-data"
+      class="publish-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+
+        <div class="form-group">
+
+            <label for="titre">
+                Titre de l'annonce <span class="required">*</span>
+            </label>
+
+            <input
+                type="text"
+                id="titre"
+                name="titre"
+                placeholder="Ex : Toyota Hilux à vendre"
+                maxlength="150"
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="categorie">
+                Catégorie <span class="required">*</span>
+            </label>
+
+            <select id="categorie" name="categorie" required>
+
+                <option value="">Choisir une catégorie</option>
+                <option value="Immobilier">Immobilier</option>
+                <option value="Emploi">Emploi</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Services">Services</option>
+                <option value="Transport">Transport</option>
+                <option value="Formation">Formation</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+            <label for="description">
+                Description <span class="required">*</span>
+            </label>
+
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Décrivez votre produit ou service avec précision..."
+                required
+            ></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="ville">
+                Ville <span class="required">*</span>
+            </label>
+
+            <select id="ville" name="ville" required>
+
+                <option value="">Choisir une ville</option>
+                <option value="Kolwezi">Kolwezi</option>
+                <option value="Lubumbashi">Lubumbashi</option>
+                <option value="Kinshasa">Kinshasa</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="prix">
+                Prix en USD ($)
+            </label>
+
+            <input
+                type="number"
+                id="prix"
+                name="prix"
+                min="0"
+                step="0.01"
+                placeholder="Ex : 250"
+            >
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+            <label for="telephone">
+                Numéro de téléphone <span class="required">*</span>
+            </label>
+
+            <input
+                type="tel"
+                id="telephone"
+                name="telephone"
+                placeholder="Ex : +243..."
+                required
+            >
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+            <label for="photos">
+                Photos de votre annonce
+            </label>
+
+            <div class="upload-box">
+
+                <h3>📷 Ajouter des photos</h3>
+
+                <p>
+                    Sélectionnez des photos claires de votre produit
+                    ou de votre service.
+                </p>
+
+                <input
+                    type="file"
+                    id="photos"
+                    name="photos"
+                    accept=".jpg,.jpeg,.png,.webp"
+                    multiple
+                >
+
+                <p class="form-note">
+                    Formats acceptés : JPG, JPEG, PNG et WEBP.
+                    Taille maximale totale : 5 Mo par requête.
+                </p>
+
+            </div>
+
+            <div id="photo-preview" class="photo-preview"></div>
+
+        </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+        <button type="submit" class="submit-button">
+            Publier mon annonce
+        </button>
+
+        <a href="{{ url_for('espace_personnel') }}"
+           class="cancel-button">
+            ← Retour à mon espace
+        </a>
+
+    </div>
+
+</form>
+```
+
+\</main>
+
+\<script>     const inputPhotos = document.getElementById("photos");     const preview = document.getElementById("photo-preview");      inputPhotos.addEventListener("change", function () {          preview\.innerHTML = "";          const fichiers = Array.from(this.files);          fichiers.forEach(function (fichier) {              if (!fichier.type.startsWith("image/")) {                 return;             }              const lecteur = new FileReader();              lecteur.onload = function (event) {                  const image = document.createElement("img");                  image.src = event.target.result;                 image.alt = "Aperçu de la photo";                  preview\.appendChild(image);             };              lecteur.readAsDataURL(fichier);          });      }); \</script>
+
+\</body> \</html>

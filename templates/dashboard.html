@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.dashboard-wrap{max-width:1450px;margin:28px auto;padding:0 22px;color:#203f63}
+.dashboard-hero{background:linear-gradient(120deg,#203f63,#315d8b);color:#fff;padding:28px 32px;border-radius:18px;margin-bottom:24px}
+.dashboard-hero h1{margin:0 0 8px;font-size:30px}
+.dashboard-hero p{margin:0;color:#e4edf7}
+.dashboard-actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 24px}
+.dashboard-btn{display:inline-block;background:#203f63;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700}
+.dashboard-btn:hover{background:#315d8b}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.dashboard-card,.dashboard-panel{background:#fff;border:1px solid #e8eef5;border-radius:15px;box-shadow:0 5px 18px rgba(25,50,80,.05)}
+.dashboard-card{padding:20px}
+.dashboard-card span{display:block;color:#718198;font-size:13px;font-weight:700;text-transform:uppercase}
+.dashboard-card strong{display:block;color:#ff941b;font-size:30px;margin-top:8px}
+.dashboard-panel{margin:20px 0;overflow:hidden}
+.dashboard-panel h2{font-size:20px;padding:19px 22px;margin:0;border-bottom:1px solid #edf1f6}
+.dashboard-panel-body{padding:20px 22px}
+.dashboard-table-wrap{overflow-x:auto}
+.dashboard-table{width:100%;border-collapse:collapse;min-width:720px}
+.dashboard-table th,.dashboard-table td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf1f6;font-size:13px}
+.dashboard-table th{background:#f7f9fc;color:#718198;text-transform:uppercase;font-size:11px}
+.dashboard-muted{color:#718198}
+.dashboard-period{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dashboard-period select,.dashboard-period button{padding:9px 12px;border:1px solid #d8e1ec;border-radius:8px;background:#fff;color:#203f63}
+.dashboard-empty{padding:22px;color:#718198;text-align:center}
+.dashboard-highlight{background:#f7f9fc;border-radius:12px;padding:16px}
+.dashboard-highlight strong{font-size:20px;color:#203f63}
+.dashboard-badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf6ee;color:#207044;font-weight:700}
+@media(max-width:1000px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard-grid{grid-template-columns:1fr}.dashboard-wrap{padding:0 12px}.dashboard-hero{padding:22px}.dashboard-hero h1{font-size:24px}}
+</style>
+
+<div class="dashboard-wrap">
+    <section class="dashboard-hero">
+        <h1>👋 Bienvenue {{ utilisateur.nom or 'sur votre espace' }}</h1>
+        <p>Suivez vos annonces, vos visiteurs et les interactions avec vos offres sur TOSALE.</p>
+    </section>
+
+    <div class="dashboard-actions">
+        <a class="dashboard-btn" href="{{ url_for('accueil') }}">🏠 Voir les annonces</a>
+        <a class="dashboard-btn" href="{{ url_for('mes_favoris') }}">❤️ Mes favoris ({{ nombre_favoris }})</a>
+        <a class="dashboard-btn" href="{{ url_for('messagerie') }}">💬 Messagerie{% if messages_non_lus %} ({{ messages_non_lus }} non lus){% endif %}</a>
+        <a class="dashboard-btn" href="{{ url_for('mes_notifications') }}">🔔 Notifications{% if notifications_non_lues %} ({{ notifications_non_lues }}){% endif %}</a>
+    </div>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-card"><span>Mes annonces</span><strong>{{ annonces|length }}</strong></div>
+        <div class="dashboard-card"><span>Vues cumulées</span><strong>{{ total_vues }}</strong></div>
+        <div class="dashboard-card"><span>Favoris reçus</span><strong>{{ favoris_recus }}</strong></div>
+        <div class="dashboard-card"><span>Messages reçus</span><strong>{{ messages_recus }}</strong></div>
+    </section>
+
+    <section class="dashboard-panel">
+        <h2>📊 Performances de mes annonces</h2>
+        <div class="dashboard-panel-body">
+            <form method="get" action="{{ url_for('espace_personnel') }}" class="dashboard-period">
+                <label for="periode">Période d'analyse :</label>
+                <select name="periode" id="periode">
+                    <option value="7" {% if periode == '7' %}selected{% endif %}>7 derniers jours</option>
+                    <option value="30" {% if periode == '30' %}selected{% endif %}>30 derniers jours</option>
+                </select>
+                <button type="submit">Actualiser</button>
+            </form>
+            <div class="dashboard-grid" style="margin-top:18px">
+                <div class="dashboard-highlight"><span class="dashboard-muted">Vues sur la période</span><br><strong>{{ vues_periode_total }}</strong></div>
+                <div class="dashboard-highlight"><span class="dashboard-muted">Favoris reçus</span><br><strong>{{ favoris_periode_total }}</strong></div>
+                <div class="dashboard-highlight"><span class="dashboard-muted">Contacts reçus</span><br><strong>{{ contacts_periode_total }}</strong></div>
+                <div class="dashboard-highlight"><span class="dashboard-muted">Taux d'interaction</span><br><strong>{% if taux_conversion_global is not none %}{{ taux_conversion_global }} %{% else %}—{% endif %}</strong></div>
+            </div>
+            <div style="height:300px;position:relative"><canvas id="performancesChart"></canvas></div>
+            {% if annonce_plus_vue %}
+            <p class="dashboard-muted" style="margin-top:16px">⭐ Votre annonce la plus consultée : <strong>{{ annonce_plus_vue.titre }}</strong> ({{ annonce_plus_vue.nombre_vues or 0 }} vue(s)).</p>
+            {% else %}
+            <p class="dashboard-empty">Publiez votre première annonce pour commencer à suivre ses performances.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="dashboard-panel">
+        <h2>🛍️ Mes annonces</h2>
+        {% if annonces %}
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead><tr><th>Annonce</th><th>Catégorie</th><th>Ville</th><th>Prix</th><th>Vues totales</th><th>Favoris reçus</th><th>État</th></tr></thead>
+                <tbody>
+                {% for annonce in annonces %}
+                    <tr>
+                        <td><strong>{{ annonce.titre }}</strong></td>
+                        <td>{{ annonce.categorie or '—' }}</td>
+                        <td>{{ annonce.ville or '—' }}</td>
+                        <td>{{ "{:,.2f}".format(annonce.prix or 0) }} $</td>
+                        <td>{{ annonce.nombre_vues or 0 }}</td>
+                        <td>{{ favoris_par_annonce.get(annonce.id, 0) }}</td>
+                        <td><span class="dashboard-badge">{{ 'Active' if annonce.est_active else 'Désactivée' }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="dashboard-empty">Vous n'avez pas encore publié d'annonce.</div>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-panel">
+        <h2>📈 Détail des performances par annonce</h2>
+        {% if statistiques_annonces %}
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead><tr><th>Annonce</th><th>Vues période</th><th>Favoris période</th><th>Contacts période</th><th>Interactions</th><th>Conversion</th></tr></thead>
+                <tbody>
+                {% for ligne in statistiques_annonces %}
+                    <tr>
+                        <td>{{ ligne.annonce.titre }}</td>
+                        <td>{{ ligne.vues }}</td>
+                        <td>{{ ligne.favoris }}</td>
+                        <td>{{ ligne.contacts }}</td>
+                        <td>{{ ligne.interactions }}</td>
+                        <td>{% if ligne.conversion is not none %}{{ ligne.conversion }} %{% else %}—{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="dashboard-empty">Aucune statistique disponible pour cette période.</div>
+        {% endif %}
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById("performancesChart");
+    if (!canvas || typeof Chart === "undefined") return;
+    new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: {{ labels_performances|tojson }},
+            datasets: [
+                {label: "Vues", data: {{ donnees_vues|tojson }}, tension: 0.3},
+                {label: "Favoris reçus", data: {{ donnees_favoris|tojson }}, tension: 0.3}
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {mode: "index", intersect: false},
+            scales: {y: {beginAtZero: true, ticks: {precision: 0}}}
+        }
+    });
+});
+</script>
+{% endblock %}

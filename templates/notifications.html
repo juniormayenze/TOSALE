@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="notifications-container">
+
+    <div class="notifications-header">
+        <h1>🔔 Mes notifications</h1>
+{% if nombre_non_lues > 0 %}
+    <form method="POST"
+          action="{{ url_for('tout_marquer_comme_lu') }}"
+          class="mark-all-read-form">
+
+        <button type="submit" class="mark-all-read-button">
+            ✓ Tout marquer comme lu
+        </button>
+
+    </form>
+{% endif %}
+        <p>Suivez les activités concernant vos annonces sur TOSALE.</p>
+    </div>
+
+    <div class="notifications-summary">
+        <div class="notification-stat">
+            <span class="stat-number">{{ notifications|length }}</span>
+            <span class="stat-label">Notifications reçues</span>
+        </div>
+
+        <div class="notification-stat">
+            <span class="stat-number">{{ nombre_non_lues }}</span>
+            <span class="stat-label">Non lues</span>
+        </div>
+    </div>
+
+    {% if notifications %}
+
+        <div class="notifications-list">
+
+            {% for notification in notifications %}
+
+                <div class="notification-card {% if not notification.lu %}notification-unread{% endif %}">
+
+                    <div class="notification-icon">
+                        🔔
+                    </div>
+
+                    <div class="notification-content">
+
+                        <p>{{ notification.message }}</p>
+
+                        <small>
+                            {{ notification.date_creation.strftime('%d/%m/%Y à %H:%M') }}
+                        </small>
+
+                        {% if notification.annonce %}
+                            <a href="{{ url_for('ouvrir_notification', notification_id=notification.id) }}">
+    Voir l'annonce
+</a>
+                        {% endif %}
+
+                    </div>
+
+                    {% if not notification.lu %}
+                        <span class="unread-badge">Nouvelle</span>
+                    {% else %}
+                        <span class="read-badge">Lue</span>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-notifications">
+            <div>🔕</div>
+            <h3>Aucune notification</h3>
+            <p>Vous recevrez ici les notifications concernant vos annonces.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('accueil') }}" class="back-home-button">
+        ← Retour à l'accueil
+    </a>
+
+</div>
+
+{% endblock %}

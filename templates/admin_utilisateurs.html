@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.mgr{max-width:1400px;margin:35px auto;padding:0 20px;color:#203f63}.mgr-head{background:#203f63;color:white;padding:25px;border-radius:16px;margin-bottom:20px}
+.mgr-head h1{margin:0 0 8px}.mgr-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.mgr-btn{border:0;border-radius:8px;padding:10px 14px;background:#203f63;color:white;text-decoration:none;font-weight:700;cursor:pointer}
+.mgr-btn.warn{background:#fff0df;color:#a75b00}.mgr-btn.good{background:#e7f6ec;color:#176b3a}
+.mgr-form{display:flex;gap:10px;margin:18px 0}.mgr-form input{padding:12px;border:1px solid #dce4ee;border-radius:9px;min-width:260px}
+.mgr-box{background:#fff;border-radius:14px;overflow:auto;border:1px solid #e6edf5}.mgr-table{width:100%;border-collapse:collapse;min-width:850px}
+.mgr-table th,.mgr-table td{padding:13px;border-bottom:1px solid #edf1f6;text-align:left}.mgr-table th{background:#f5f8fc;color:#718198}
+.badge{padding:5px 9px;border-radius:20px;font-weight:700}.on{background:#e7f6ec;color:#176b3a}.off{background:#ffe9e9;color:#a52323}
+.inline{display:inline}
+</style>
+<div class="mgr">
+<div class="mgr-head"><h1>👥 Gestion des utilisateurs</h1><p>Recherche, consultation et contrôle des comptes TOSALE.</p></div>
+<div class="mgr-actions"><a class="mgr-btn" href="{{ url_for('tableau_admin') }}">← Retour administration</a></div>
+<form class="mgr-form" method="GET"><input name="q" value="{{ recherche }}" placeholder="Nom, e-mail ou téléphone"><button class="mgr-btn">Rechercher</button></form>
+<div class="mgr-box"><table class="mgr-table"><thead><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Rôle</th><th>État</th><th>Inscription</th><th>Action</th></tr></thead><tbody>
+{% for u in utilisateurs %}<tr>
+<td>{{ u.nom }}</td><td>{{ u.email }}</td><td>{{ u.telephone or '—' }}</td><td>{{ u.role }}</td>
+<td><span class="badge {{ 'on' if u.actif else 'off' }}">{{ 'Actif' if u.actif else 'Suspendu' }}</span></td>
+<td>{{ u.date_creation.strftime('%d/%m/%Y') if u.date_creation else '—' }}</td><td>
+{% if u.role != 'admin' and u.email|lower != email_admin %}
+<form class="inline" method="POST" action="{{ url_for('admin_basculer_utilisateur', user_id=u.id) }}" onsubmit="return confirm('{{ 'Suspendre' if u.actif else 'Réactiver' }} ce compte ?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="mgr-btn {{ 'warn' if u.actif else 'good' }}">{{ 'Suspendre' if u.actif else 'Réactiver' }}</button></form>
+{% else %}<strong>Protégé</strong>{% endif %}
+</td></tr>{% else %}<tr><td colspan="7">Aucun utilisateur trouvé.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

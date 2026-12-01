@@ -1,0 +1,486 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Modifier mon annonce - TOSALE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #26364a;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #203f68;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #777;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #26364a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d7dce5;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff9418;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .photos-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fc;
+            border-radius: 10px;
+        }
+
+        .photos-section h3 {
+            color: #203f68;
+            margin-bottom: 18px;
+        }
+
+        .photos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .photo-card {
+            width: 150px;
+            background: white;
+            border: 1px solid #e1e5ec;
+            border-radius: 9px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .delete-photo {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px 5px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .delete-photo:hover {
+            background: #b52a37;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd3df;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            background: #fafbfe;
+        }
+
+        .upload-box p {
+            margin-bottom: 12px;
+            color: #667085;
+        }
+
+        .preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .preview-grid img {
+            width: 110px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: #203f68;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #142d4d;
+        }
+
+        .btn-cancel {
+            background: #e8ebf0;
+            color: #26364a;
+        }
+
+        .flash {
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #e8f5e9;
+            color: #237a35;
+        }
+
+        .flash.error {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .photo-card {
+                width: calc(50% - 8px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✏️ Modifier mon annonce</h1>
+        <p>Actualisez les informations de votre annonce sur TOSALE.</p>
+    </div>
+
+    <!-- Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {% if category == 'error' %}error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          action="{{ url_for('modifier_annonce', annonce_id=annonce.id) }}"
+          enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Titre -->
+        <div class="form-group">
+            <label for="titre">Titre de l'annonce *</label>
+            <input
+                type="text"
+                id="titre"
+                name="titre"
+                value="{{ annonce.titre }}"
+                required
+            >
+        </div>
+
+        <!-- Catégorie -->
+        <div class="form-group">
+            <label for="categorie">Catégorie *</label>
+
+            <select id="categorie" name="categorie" required>
+
+                {% for cat in [
+                    'Immobilier',
+                    'Transport',
+                    'Emploi',
+                    'Services',
+                    'Vente',
+                    'Formation',
+                    'Autres'
+                ] %}
+
+                    <option value="{{ cat }}"
+                        {% if annonce.categorie == cat %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+
+                {% endfor %}
+
+                {% if annonce.categorie not in [
+                    'Immobilier',
+                    'Transport',
+                    'Emploi',
+                    'Services',
+                    'Vente',
+                    'Formation',
+                    'Autres'
+                ] %}
+                    <option value="{{ annonce.categorie }}" selected>
+                        {{ annonce.categorie }}
+                    </option>
+                {% endif %}
+
+            </select>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+            <label for="description">Description *</label>
+
+            <textarea
+                id="description"
+                name="description"
+                required
+            >{{ annonce.description }}</textarea>
+        </div>
+
+        <!-- Ville -->
+        <div class="form-group">
+            <label for="ville">Ville *</label>
+
+            <select id="ville" name="ville" required>
+
+                {% for city in [
+                    'Kolwezi',
+                    'Lubumbashi',
+                    'Likasi',
+                    'Kinshasa',
+                    'Fungurume',
+                    'Autre'
+                ] %}
+
+                    <option value="{{ city }}"
+                        {% if annonce.ville == city %}selected{% endif %}>
+                        {{ city }}
+                    </option>
+
+                {% endfor %}
+
+                {% if annonce.ville not in [
+                    'Kolwezi',
+                    'Lubumbashi',
+                    'Likasi',
+                    'Kinshasa',
+                    'Fungurume',
+                    'Autre'
+                ] %}
+                    <option value="{{ annonce.ville }}" selected>
+                        {{ annonce.ville }}
+                    </option>
+                {% endif %}
+
+            </select>
+        </div>
+
+        <!-- Prix -->
+        <div class="form-group">
+            <label for="prix">Prix en dollars ($)</label>
+
+            <input
+                type="number"
+                id="prix"
+                name="prix"
+                min="0"
+                step="0.01"
+                value="{{ annonce.prix if annonce.prix is not none else '' }}"
+                placeholder="Exemple : 250"
+            >
+        </div>
+
+        <!-- Téléphone -->
+        <div class="form-group">
+            <label for="telephone">Numéro de téléphone *</label>
+
+            <input
+                type="tel"
+                id="telephone"
+                name="telephone"
+                value="{{ annonce.telephone }}"
+                required
+            >
+        </div>
+
+        <!-- Anciennes photos -->
+        <div class="photos-section">
+
+            <h3>📸 Photos actuelles</h3>
+
+            <div class="photos-grid">
+
+                {% for photo in annonce.photos %}
+
+                    <div class="photo-card">
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ photo.nom_fichier) }}"
+                            alt="Photo de l'annonce"
+                        >
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('supprimer_photo', photo_id=photo.id) }}"
+                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette photo ?');"
+                        >
+
+                            <button
+                                type="submit"
+                                class="delete-photo"
+                            >
+                                🗑️ Supprimer
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% else %}
+
+                    <p>Aucune photo disponible pour cette annonce.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Ajouter de nouvelles photos -->
+        <div class="form-group">
+
+            <label>Ajouter de nouvelles photos</label>
+
+            <div class="upload-box">
+
+                <p>Choisissez une ou plusieurs photos pour votre annonce.</p>
+
+                <input
+                    type="file"
+                    name="photos"
+                    id="photos"
+                    accept=".jpg,.jpeg,.png,.webp"
+                    multiple
+                >
+
+                <div class="preview-grid" id="preview"></div>
+
+            </div>
+
+        </div>
+
+        <!-- Boutons -->
+        <div class="buttons">
+
+            <button type="submit" class="btn btn-save">
+                💾 Enregistrer les modifications
+            </button>
+
+            <a href="{{ url_for('espace_personnel') }}"
+               class="btn btn-cancel">
+                Annuler
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const inputPhotos = document.getElementById("photos");
+    const preview = document.getElementById("preview");
+
+    inputPhotos.addEventListener("change", function() {
+
+        preview.innerHTML = "";
+
+        const fichiers = Array.from(this.files);
+
+        fichiers.forEach(function(fichier) {
+
+            if (!fichier.type.startsWith("image/")) {
+                return;
+            }
+
+            const lecteur = new FileReader();
+
+            lecteur.onload = function(event) {
+
+                const image = document.createElement("img");
+
+                image.src = event.target.result;
+
+                preview.appendChild(image);
+            };
+
+            lecteur.readAsDataURL(fichier);
+
+        });
+
+    });
+</script>
+
+</body>
+</html>
+```

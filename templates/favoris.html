@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mes favoris - TOSALE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #26364a;
+        }
+
+        header {
+            background: #203f68;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .title {
+            margin-bottom: 25px;
+        }
+
+        .title h2 {
+            color: #203f68;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .title p {
+            color: #777;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+        }
+
+        .no-image {
+            height: 190px;
+            background: #e8edf5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+        }
+
+        .content {
+            padding: 18px;
+        }
+
+        .category {
+            color: #8190a5;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .content h3 {
+            color: #203f68;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .city {
+            color: #8190a5;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            color: #ff9418;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-view {
+            background: #203f68;
+            color: white;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            width: 100%;
+        }
+
+        .empty {
+            background: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .empty h3 {
+            color: #203f68;
+            margin-bottom: 12px;
+        }
+
+        .empty p {
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .btn-home {
+            display: inline-block;
+            background: #ff9418;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>❤️ TOSALE</h1>
+    <a href="{{ url_for('accueil') }}">← Accueil</a>
+</header>
+
+<div class="container">
+
+    <div class="title">
+        <h2>❤️ Mes favoris</h2>
+        <p>Retrouvez ici toutes les annonces que vous avez enregistrées.</p>
+    </div>
+
+    {% if annonces_favorites %}
+
+        <div class="grid">
+
+            {% for annonce in annonces_favorites %}
+
+                <div class="card">
+
+                    {% if annonce.photos %}
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ annonce.photos[0].nom_fichier) }}"
+                            alt="{{ annonce.titre }}"
+                        >
+
+                    {% else %}
+
+                        <div class="no-image">
+                            Aucune photo disponible
+                        </div>
+
+                    {% endif %}
+
+                    <div class="content">
+
+                        <div class="category">
+                            {{ annonce.categorie }}
+                        </div>
+
+                        <h3>{{ annonce.titre }}</h3>
+
+                        <div class="city">
+                            📍 {{ annonce.ville }}
+                        </div>
+
+                        <div class="price">
+                            {% if annonce.prix is not none %}
+                                {{ "%.2f"|format(annonce.prix) }} $
+                            {% else %}
+                                Prix à discuter
+                            {% endif %}
+                        </div>
+
+                        <div class="buttons">
+
+                            <a
+                                href="{{ url_for('detail_annonce', annonce_id=annonce.id) }}"
+                                class="btn btn-view"
+                            >
+                                👁 Voir l'annonce
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('ajouter_favori', annonce_id=annonce.id) }}"
+                                onsubmit="return confirm('Retirer cette annonce de vos favoris ?');"
+                            >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit" class="btn btn-remove">
+                                    ❤️ Retirer des favoris
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h3>Vous n'avez pas encore de favoris.</h3>
+
+            <p>
+                Découvrez les annonces disponibles et enregistrez
+                celles qui vous intéressent.
+            </p>
+
+            <a href="{{ url_for('accueil') }}" class="btn-home">
+                Découvrir les annonces
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

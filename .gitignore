@@ -1,0 +1,9 @@
+﻿venv/
+instance/
+backups/
+__pycache__/
+*.pyc
+.env
+app.py.backup
+requirements.backup
+.vscode/

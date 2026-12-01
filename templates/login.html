@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Connexion | TOSALE</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <div class="register-card">
+
+            <h1>TO<span>SALE</span></h1>
+
+            <p class="register-subtitle">
+                Heureux de vous revoir !
+            </p>
+
+            <h2>Connexion à votre compte</h2>
+
+            <!-- MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- FORMULAIRE -->
+            <form method="POST" action="{{ url_for('connexion') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Adresse e-mail</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="exemple@email.com"
+                    required
+                >
+
+                <label>Mot de passe</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Votre mot de passe"
+                    required
+                >
+
+                <button type="submit">
+                    Se connecter
+                </button>
+
+            </form>
+
+            <p class="login-link">
+                Vous n'avez pas encore de compte ?
+                <a href="{{ url_for('inscription') }}">
+                    Créer un compte
+                </a>
+            </p>
+
+            <a href="/" class="back-home">
+                ← Retour à l'accueil
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
